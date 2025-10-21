@@ -88,12 +88,28 @@ int main(int argc, char * argv[]) {
 	char * buffer;
 	void (*function)();
 
-	winsock_init();
-
+	/* Validate command-line arguments */
 	if (argc != 3) {
 		printf("%s [host] [port]\n", argv[0]);
 		exit(1);
 	}
+
+	/* Validate host */
+	if (argv[1] == NULL || strlen(argv[1]) == 0) {
+		printf("Error: Host cannot be empty\n");
+		exit(1);
+	}
+
+	/* Validate port */
+	char *endptr;
+
+	long port = strtol(argv[2], &endptr, 10);
+	if (*endptr != '\0' || port < 1 || port > 65535) {
+		printf("Error: Invalid port '%s'. Must be a number between 1 and 65535\n", argv[2]);
+		exit(1);
+	}
+
+	winsock_init();
 
 	/* connect to the handler */
 	SOCKET my_socket = wsconnect(argv[1], atoi(argv[2]));
